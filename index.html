@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Laplace Transform Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" xintegrity="sha384-GvrNqK3s3fVb/3B3z5S8O+y+7pS3uK3Lw+I7pD+9S4w/2u6q7I6/E/N2B9t0N2pD+4e/C3p" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" xintegrity="sha384-SjQvK7n6pWl9G6fX3sQ5t8K5aB5u8J8C5h8C5H5w/p/E7g+G5w/G5h5Q5S8C5w/p/E7g+G5w/G5h5Q5S8C5w/p/E7g+" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" xintegrity="sha384-NqF0k6j7Lw4B3/W5/5eN2B9t0N2pD+4e/C3p" crossorigin="anonymous"></script>
+    <!-- Chosen Palette: Calm Harmony Neutrals -->
+    <!-- Application Structure Plan: A single-page, vertical scrolling, thematic application. The structure is designed to guide a learner from a high-level conceptual understanding to the underlying mathematical rules, and finally to interactive, practical applications. This narrative flow (What -> How -> Where) is more intuitive for an educational topic than a dashboard. Key interactions include tab-based content reveals for applications and a slider to dynamically update a chart, fostering active learning and exploration. -->
+    <!-- Visualization & Content Choices: Report Info: Core concept -> Goal: Inform/Engage -> Viz: HTML/CSS diagram -> Interaction: Hover effects -> Justification: Creates an immediate, intuitive grasp of the transform's purpose. Report Info: Mathematical properties -> Goal: Inform/Compare -> Viz: Interactive cards -> Interaction: Click to highlight -> Justification: Breaks down the key rules into digestible, focused pieces. Report Info: Applications -> Goal: Compare/Change -> Viz: Chart.js line charts -> Interaction: Button clicks and a slider to update charts -> Justification: Connects abstract theory to concrete, visual examples, which is crucial for understanding. The dynamic slider for the control systems chart provides a "wow" factor and demonstrates a key concept (damping) effectively. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-active {
+            background-color: #A67B5B;
+            color: #FFFFFF;
+            border-color: #A67B5B;
+        }
+        .tab-inactive {
+            background-color: #FDFBF8;
+            color: #A67B5B;
+            border-color: #E5D9D0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="text-center py-12 px-4 bg-stone-100">
+        <h1 class="text-4xl md:text-5xl font-bold text-[#A67B5B]">The Laplace Transform: An Interactive Journey</h1>
+        <p class="mt-4 text-lg text-stone-600 max-w-3xl mx-auto">From Complex Calculus to Simple Algebra</p>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        
+        <section id="what" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">What Is the Big Idea?</h2>
+            <p class="text-center text-stone-600 mb-8 max-w-2xl mx-auto">The Laplace Transform is a powerful mathematical "translator." It converts difficult problems involving calculus into simpler algebra problems that are much easier to solve.</p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-8">
+                <div class="p-6 border-2 border-dashed border-red-300 rounded-lg text-center bg-red-50 w-full md:w-1/3">
+                    <h3 class="font-bold text-red-800 text-lg">Time-Domain Problem</h3>
+                    <p class="text-red-700 mt-2">A complex differential equation with derivatives and integrals.</p>
+                    <div class="text-2xl mt-4 font-mono text-red-900">
+                        $$ \frac{d^2y}{dt^2} + 5\frac{dy}{dt} + 6y = f(t) $$
+                    </div>
+                </div>
+                <div class="text-4xl font-bold text-stone-400 transform md:rotate-0">→</div>
+                <div class="p-6 border-2 border-solid border-[#A67B5B] rounded-lg text-center bg-white shadow-lg w-full md:w-1/3">
+                    <h3 class="font-bold text-[#A67B5B] text-lg">Laplace Transform</h3>
+                    <p class="text-stone-700 mt-2">The "magic box" that performs the translation.</p>
+                    <div class="text-2xl mt-4 font-mono text-stone-900">
+                        $$ \mathcal{L}\{...\} $$
+                    </div>
+                </div>
+                 <div class="text-4xl font-bold text-stone-400 transform md:rotate-0">→</div>
+                <div class="p-6 border-2 border-dashed border-green-300 rounded-lg text-center bg-green-50 w-full md:w-1/3">
+                    <h3 class="font-bold text-green-800 text-lg">"s"-Domain Problem</h3>
+                    <p class="text-green-700 mt-2">A simple algebraic equation.</p>
+                    <div class="text-2xl mt-4 font-mono text-green-900">
+                        $$ s^2Y(s) + 5sY(s) + 6Y(s) = F(s) $$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">How Does It Work?</h2>
+            <p class="text-center text-stone-600 mb-8 max-w-2xl mx-auto">The transform is defined by an integral. Its power comes from a few key properties that simplify common calculus operations.</p>
+            <div class="bg-white p-8 rounded-lg shadow-md max-w-3xl mx-auto text-center mb-8">
+                <h3 class="font-semibold text-xl text-[#A67B5B] mb-2">The Definition</h3>
+                <p class="text-stone-600 mb-4">The Laplace Transform of a function $f(t)$ is:</p>
+                <p class="text-2xl font-mono p-4 bg-stone-50 rounded-md text-stone-800">
+                    $$ F(s) = \int_{0}^{\infty} e^{-st} f(t) \,dt $$
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="font-semibold text-xl text-[#A67B5B] mb-2">Derivatives become Multiplication</h3>
+                    <p class="text-stone-600">This property turns differential equations into polynomials. The transform of a derivative is:</p>
+                    <p class="text-lg font-mono p-3 mt-4 bg-stone-50 rounded-md text-stone-800">
+                        $$ \mathcal{L}\{f'(t)\} = sF(s) - f(0) $$
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="font-semibold text-xl text-[#A67B5B] mb-2">Integrals become Division</h3>
+                    <p class="text-stone-600">This property simplifies integral equations. The transform of an integral is:</p>
+                    <p class="text-lg font-mono p-3 mt-4 bg-stone-50 rounded-md text-stone-800">
+                        $$ \mathcal{L}\{\int_0^t f(\tau) d\tau\} = \frac{F(s)}{s} $$
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="where">
+            <h2 class="text-3xl font-bold text-center mb-2 text-stone-800">Where Is It Used?</h2>
+            <p class="text-center text-stone-600 mb-8 max-w-2xl mx-auto">Explore some of the common fields where the Laplace Transform is an essential tool. Click a tab to see an interactive example.</p>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="flex border-b border-gray-200">
+                    <button data-tab="circuits" class="tab-btn flex-1 py-2 px-4 text-center font-semibold border-b-2 tab-active">Electrical Circuits</button>
+                    <button data-tab="controls" class="tab-btn flex-1 py-2 px-4 text-center font-semibold border-b-2 tab-inactive">Control Systems</button>
+                    <button data-tab="odes" class="tab-btn flex-1 py-2 px-4 text-center font-semibold border-b-2 tab-inactive">Solving ODEs</button>
+                    <button data-tab="signals" class="tab-btn flex-1 py-2 px-4 text-center font-semibold border-b-2 tab-inactive">Signal Processing</button>
+                </div>
+
+                <div id="tab-content" class="mt-8 bg-white p-6 md:p-8 rounded-b-lg shadow-inner">
+                    
+                    <div id="circuits-content" class="tab-pane">
+                        <h3 class="text-2xl font-bold text-[#A67B5B] mb-4">Analyzing an RC Circuit</h3>
+                        <p class="text-stone-600 mb-6">The Laplace Transform is used to find the voltage and current in a circuit over time after a switch is flipped. For an RC (Resistor-Capacitor) circuit, we can easily find the voltage across the capacitor as it charges. This is a classic first-order system problem.</p>
+                        <div class="chart-container">
+                            <canvas id="circuitChart"></canvas>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button id="chargeCapacitorBtn" class="bg-[#A67B5B] text-white font-bold py-2 px-4 rounded-lg hover:bg-[#8e694d] transition-colors">Simulate Capacitor Charging</button>
+                        </div>
+                    </div>
+
+                    <div id="controls-content" class="tab-pane hidden">
+                        <h3 class="text-2xl font-bold text-[#A67B5B] mb-4">Modeling a Control System</h3>
+                        <p class="text-stone-600 mb-6">Control systems are everywhere, from cruise control in a car to thermostats. The Laplace Transform helps analyze how a system responds to an input, like a sudden change in temperature. A key factor is "damping," which affects how quickly the system settles to its new state.</p>
+                        <div class="chart-container">
+                            <canvas id="controlChart"></canvas>
+                        </div>
+                        <div class="mt-6 max-w-sm mx-auto">
+                            <label for="dampingSlider" class="block text-center text-stone-700 font-semibold mb-2">Adjust Damping Factor (ζ)</label>
+                            <input id="dampingSlider" type="range" min="0.1" max="2" step="0.1" value="0.3" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-xs text-stone-500 px-1 mt-1">
+                                <span>Underdamped</span>
+                                <span>Critically Damped</span>
+                                <span>Overdamped</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="odes-content" class="tab-pane hidden">
+                        <h3 class="text-2xl font-bold text-[#A67B5B] mb-4">Solving Ordinary Differential Equations (ODEs)</h3>
+                        <p class="text-stone-600 mb-4">This is the most fundamental application. The process transforms a difficult ODE into an algebraic equation in the 's-domain'.</p>
+                        <ol class="list-decimal list-inside space-y-3 text-stone-700">
+                            <li>Take the Laplace Transform of the entire differential equation.</li>
+                            <li>Use the transform's properties to replace derivatives with multiplications by 's'.</li>
+                            <li>Algebraically solve for the output function, $Y(s)$.</li>
+                            <li>Take the Inverse Laplace Transform of $Y(s)$ to get the final solution $y(t)$ back in the time domain.</li>
+                        </ol>
+                        <p class="mt-6 p-4 bg-stone-100 rounded-lg text-stone-800">This method elegantly incorporates initial conditions (like position and velocity at t=0) directly into the algebraic steps, making it incredibly efficient for solving initial value problems.</p>
+                    </div>
+
+                    <div id="signals-content" class="tab-pane hidden">
+                        <h3 class="text-2xl font-bold text-[#A67B5B] mb-4">Signal Processing</h3>
+                        <p class="text-stone-600 mb-6">In signal processing, the Laplace Transform helps analyze a signal in the "frequency domain." This allows engineers to understand the different frequency components that make up a signal and to design filters that can modify it, for example, by removing unwanted noise.</p>
+                        <div class="chart-container">
+                            <canvas id="signalChart"></canvas>
+                        </div>
+                         <div class="text-center mt-4">
+                            <button id="analyzeSignalBtn" class="bg-[#A67B5B] text-white font-bold py-2 px-4 rounded-lg hover:bg-[#8e694d] transition-colors">Analyze Signal Frequencies</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-8 mt-12 bg-stone-100">
+        <p class="text-stone-600">An interactive learning experience.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let circuitChart, controlChart, signalChart;
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tab = button.dataset.tab;
+
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('tab-inactive');
+                    });
+                    button.classList.add('tab-active');
+                    button.classList.remove('tab-inactive');
+
+                    tabPanes.forEach(pane => {
+                        if (pane.id === `${tab}-content`) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+            
+            const chartOptions = {
+                maintainAspectRatio: false,
+                responsive: true,
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Time (s)' },
+                        grid: { color: '#f0f0f0' }
+                    },
+                    y: { 
+                        title: { display: true, text: 'Amplitude / Voltage' },
+                        grid: { color: '#f0f0f0' },
+                        beginAtZero: true 
+                    }
+                },
+                plugins: {
+                    legend: { display: true }
+                }
+            };
+
+            function initCircuitChart() {
+                const ctx = document.getElementById('circuitChart').getContext('2d');
+                circuitChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Capacitor Voltage (Vc)',
+                            data: [],
+                            borderColor: '#A67B5B',
+                            backgroundColor: 'rgba(166, 123, 91, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: chartOptions
+                });
+            }
+
+            function simulateCapacitorCharge() {
+                const time = [];
+                const voltage = [];
+                const V_final = 1;
+                const RC = 1; 
+                for (let t = 0; t <= 5; t += 0.1) {
+                    time.push(t.toFixed(1));
+                    voltage.push(V_final * (1 - Math.exp(-t / RC)));
+                }
+                circuitChart.data.labels = time;
+                circuitChart.data.datasets[0].data = voltage;
+                circuitChart.update();
+            }
+
+            function initControlChart() {
+                const ctx = document.getElementById('controlChart').getContext('2d');
+                controlChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                        {
+                            label: 'System Response',
+                            data: [],
+                            borderColor: '#A67B5B',
+                            backgroundColor: 'rgba(166, 123, 91, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Target Value',
+                            data: [],
+                            borderColor: '#9ca3af',
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: chartOptions
+                });
+                updateControlChart(0.3); 
+            }
+            
+            function updateControlChart(zeta) {
+                const time = [];
+                const response = [];
+                const targetLine = [];
+                const wn = 3; 
+
+                for (let t = 0; t <= 10; t += 0.1) {
+                    time.push(t.toFixed(1));
+                    targetLine.push(1);
+                    if (zeta < 1) { // Underdamped
+                        const wd = wn * Math.sqrt(1 - zeta * zeta);
+                        response.push(1 - (Math.exp(-zeta * wn * t) / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t + Math.acos(zeta)));
+                    } else if (zeta === 1) { // Critically damped
+                        response.push(1 - (1 + wn * t) * Math.exp(-wn * t));
+                    } else { // Overdamped
+                        const r1 = -zeta * wn + wn * Math.sqrt(zeta * zeta - 1);
+                        const r2 = -zeta * wn - wn * Math.sqrt(zeta * zeta - 1);
+                        response.push(1 + (r1 * Math.exp(r2 * t) - r2 * Math.exp(r1 * t)) / (r2 - r1));
+                    }
+                }
+                controlChart.data.labels = time;
+                controlChart.data.datasets[0].data = response;
+                controlChart.data.datasets[1].data = targetLine;
+                controlChart.update();
+            }
+            
+            function initSignalChart() {
+                const ctx = document.getElementById('signalChart').getContext('2d');
+                signalChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Frequency Component Strength',
+                            data: [],
+                            backgroundColor: [
+                                'rgba(166, 123, 91, 0.6)',
+                                'rgba(186, 143, 111, 0.6)',
+                                'rgba(206, 163, 131, 0.6)',
+                                'rgba(226, 183, 151, 0.6)',
+                            ],
+                            borderColor: [
+                                'rgba(166, 123, 91, 1)',
+                                'rgba(186, 143, 111, 1)',
+                                'rgba(206, 163, 131, 1)',
+                                'rgba(226, 183, 151, 1)',
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        ...chartOptions,
+                        scales: {
+                            x: { title: { display: true, text: 'Frequency (Hz)' } },
+                            y: { title: { display: true, text: 'Strength' } }
+                        }
+                    }
+                });
+            }
+
+            function analyzeSignal() {
+                signalChart.data.labels = ['1 Hz', '5 Hz', '10 Hz', '15 Hz'];
+                signalChart.data.datasets[0].data = [0.8, 0.5, 0.9, 0.3];
+                signalChart.update();
+            }
+
+            initCircuitChart();
+            initControlChart();
+            initSignalChart();
+
+            document.getElementById('chargeCapacitorBtn').addEventListener('click', simulateCapacitorCharge);
+            document.getElementById('dampingSlider').addEventListener('input', (e) => updateControlChart(parseFloat(e.target.value)));
+            document.getElementById('analyzeSignalBtn').addEventListener('click', analyzeSignal);
+            renderMathInElement(document.body);
+        });
+    </script>
+</body>
+</html>
